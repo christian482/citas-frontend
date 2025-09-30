@@ -1,0 +1,168 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="mb-0">
+          {{ isEditMode ? 'Editar Paciente' : 'Nuevo Paciente' }}
+        </h3>
+      </div>
+      <div class="card-body">
+        <div *ngIf="cargando" class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+        </div>
+
+        <form *ngIf="!cargando" [formGroup]="pacienteForm" (ngSubmit)="onSubmit()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="nombre" class="form-label">Nombre *</label>
+              <input 
+                type="text" 
+                id="nombre"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('nombre')"
+                formControlName="nombre"
+                placeholder="Nombre del paciente">
+              <div *ngIf="isFieldInvalid('nombre')" class="invalid-feedback">
+                {{ getFieldError('nombre') }}
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="apellido" class="form-label">Apellido *</label>
+              <input 
+                type="text" 
+                id="apellido"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('apellido')"
+                formControlName="apellido"
+                placeholder="Apellido del paciente">
+              <div *ngIf="isFieldInvalid('apellido')" class="invalid-feedback">
+                {{ getFieldError('apellido') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="email" class="form-label">Email *</label>
+              <input 
+                type="email" 
+                id="email"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('email')"
+                formControlName="email"
+                placeholder="ejemplo@correo.com">
+              <div *ngIf="isFieldInvalid('email')" class="invalid-feedback">
+                {{ getFieldError('email') }}
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="telefono" class="form-label">Teléfono *</label>
+              <input 
+                type="tel" 
+                id="telefono"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('telefono')"
+                formControlName="telefono"
+                placeholder="+1 234 567 8900">
+              <div *ngIf="isFieldInvalid('telefono')" class="invalid-feedback">
+                {{ getFieldError('telefono') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="fechaNacimiento" class="form-label">Fecha de Nacimiento *</label>
+              <input 
+                type="date" 
+                id="fechaNacimiento"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('fechaNacimiento')"
+                formControlName="fechaNacimiento">
+              <div *ngIf="isFieldInvalid('fechaNacimiento')" class="invalid-feedback">
+                {{ getFieldError('fechaNacimiento') }}
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="genero" class="form-label">Género *</label>
+              <select 
+                id="genero"
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('genero')"
+                formControlName="genero">
+                <option value="">Seleccionar género...</option>
+                <option value="MASCULINO">Masculino</option>
+                <option value="FEMENINO">Femenino</option>
+                <option value="OTRO">Otro</option>
+              </select>
+              <div *ngIf="isFieldInvalid('genero')" class="invalid-feedback">
+                {{ getFieldError('genero') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="tipoDocumento" class="form-label">Tipo de Documento</label>
+              <select 
+                id="tipoDocumento"
+                class="form-select"
+                formControlName="tipoDocumento">
+                <option value="">Seleccionar tipo...</option>
+                <option value="DNI">DNI</option>
+                <option value="CEDULA">Cédula</option>
+                <option value="PASAPORTE">Pasaporte</option>
+                <option value="LICENCIA">Licencia</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="numeroDocumento" class="form-label">Número de Documento</label>
+              <input 
+                type="text" 
+                id="numeroDocumento"
+                class="form-control"
+                formControlName="numeroDocumento"
+                placeholder="Número del documento">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12 mb-3">
+              <label for="direccion" class="form-label">Dirección</label>
+              <textarea 
+                id="direccion"
+                class="form-control"
+                formControlName="direccion"
+                rows="2"
+                placeholder="Dirección completa del paciente (opcional)"></textarea>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <div class="d-flex justify-content-between">
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="onCancel()"
+                  [disabled]="guardando">
+                  Cancelar
+                </button>
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="guardando || pacienteForm.invalid">
+                  <span *ngIf="guardando" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ guardando ? 'Guardando...' : (isEditMode ? 'Actualizar Paciente' : 'Crear Paciente') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

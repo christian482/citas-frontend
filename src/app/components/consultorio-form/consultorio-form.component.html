@@ -1,0 +1,139 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-door-open me-2"></i>
+            {{ isEditMode ? 'Editar Consultorio' : 'Nuevo Consultorio' }}
+          </h5>
+          <a routerLink="/consultorios" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-2"></i>
+            Volver
+          </a>
+        </div>
+
+        <div class="card-body">
+          <form [formGroup]="consultorioForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <!-- Nombre -->
+              <div class="col-md-6 mb-3">
+                <label for="nombre" class="form-label">
+                  Nombre del Consultorio <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="nombre"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('nombre')"
+                  formControlName="nombre"
+                  placeholder="Ej: Consultorio A">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('nombre')">
+                  {{ getFieldError('nombre') }}
+                </div>
+              </div>
+
+              <!-- Capacidad -->
+              <div class="col-md-6 mb-3">
+                <label for="capacidad" class="form-label">
+                  Capacidad <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="number"
+                  id="capacidad"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('capacidad')"
+                  formControlName="capacidad"
+                  placeholder="4"
+                  min="1"
+                  max="50">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('capacidad')">
+                  {{ getFieldError('capacidad') }}
+                </div>
+                <div class="form-text">
+                  Número máximo de personas que puede albergar el consultorio
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Ubicación -->
+              <div class="col-12 mb-3">
+                <label for="ubicacion" class="form-label">
+                  Ubicación <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="ubicacion"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('ubicacion')"
+                  formControlName="ubicacion"
+                  placeholder="Ej: Planta Baja - Sala 101">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('ubicacion')">
+                  {{ getFieldError('ubicacion') }}
+                </div>
+                <div class="form-text">
+                  Ubicación física del consultorio dentro de la clínica
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Equipamiento -->
+              <div class="col-12 mb-3">
+                <label for="equipamiento" class="form-label">
+                  Equipamiento
+                </label>
+                <textarea
+                  id="equipamiento"
+                  class="form-control"
+                  rows="3"
+                  formControlName="equipamiento"
+                  placeholder="Describe el equipamiento disponible en el consultorio..."></textarea>
+                <div class="form-text">
+                  Descripción del equipamiento y recursos disponibles (opcional)
+                </div>
+              </div>
+            </div>
+
+            <!-- Ejemplos de equipamiento -->
+            <div class="alert alert-light border mb-4">
+              <h6 class="alert-heading">
+                <i class="fas fa-lightbulb me-2"></i>
+                Ejemplos de equipamiento:
+              </h6>
+              <ul class="mb-0 small">
+                <li><strong>Básico:</strong> Camilla, escritorio, sillas, lámpara</li>
+                <li><strong>Intermedio:</strong> Camilla eléctrica, negatoscopio, báscula</li>
+                <li><strong>Avanzado:</strong> Monitor cardiaco, equipo de ultrasonido, desfibrilador</li>
+                <li><strong>Especializado:</strong> Equipo oftalmológico, dermatoscopio, otoscopio</li>
+              </ul>
+            </div>
+
+            <!-- Loading -->
+            <div *ngIf="loading" class="text-center py-3">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Procesando...</span>
+              </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex gap-2 justify-content-end mt-4">
+              <a routerLink="/consultorios" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>
+                Cancelar
+              </a>
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="loading || consultorioForm.invalid">
+                <i class="fas fa-save me-2"></i>
+                {{ isEditMode ? 'Actualizar' : 'Guardar' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

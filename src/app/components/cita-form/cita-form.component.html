@@ -1,0 +1,161 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="mb-0">
+          {{ isEditMode ? 'Editar Cita' : 'Nueva Cita' }}
+        </h3>
+      </div>
+      <div class="card-body">
+        <div *ngIf="cargando" class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+        </div>
+
+        <form *ngIf="!cargando" [formGroup]="citaForm" (ngSubmit)="onSubmit()">
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <label for="titulo" class="form-label">Título *</label>
+              <input 
+                type="text" 
+                id="titulo"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('titulo')"
+                formControlName="titulo"
+                placeholder="Ej: Consulta general, Revisión médica...">
+              <div *ngIf="isFieldInvalid('titulo')" class="invalid-feedback">
+                {{ getFieldError('titulo') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <label for="descripcion" class="form-label">Descripción *</label>
+              <textarea 
+                id="descripcion"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('descripcion')"
+                formControlName="descripcion"
+                rows="3"
+                placeholder="Describe el motivo de la cita, síntomas o observaciones..."></textarea>
+              <div *ngIf="isFieldInvalid('descripcion')" class="invalid-feedback">
+                {{ getFieldError('descripcion') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="fechaHora" class="form-label">Fecha y Hora *</label>
+              <input 
+                type="datetime-local" 
+                id="fechaHora"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('fechaHora')"
+                formControlName="fechaHora">
+              <div *ngIf="isFieldInvalid('fechaHora')" class="invalid-feedback">
+                {{ getFieldError('fechaHora') }}
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="duracion" class="form-label">Duración (minutos) *</label>
+              <input 
+                type="number" 
+                id="duracion"
+                class="form-control"
+                [class.is-invalid]="isFieldInvalid('duracion')"
+                formControlName="duracion"
+                min="15"
+                max="480"
+                step="15">
+              <div *ngIf="isFieldInvalid('duracion')" class="invalid-feedback">
+                {{ getFieldError('duracion') }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="pacienteId" class="form-label">Paciente *</label>
+              <select 
+                id="pacienteId"
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('pacienteId')"
+                formControlName="pacienteId"
+                [disabled]="isEditMode">
+                <option value="">Seleccionar paciente...</option>
+                <option *ngFor="let paciente of pacientes" [value]="paciente.id">
+                  {{ paciente.nombre }} {{ paciente.apellido }} - {{ paciente.email }}
+                </option>
+              </select>
+              <div *ngIf="isFieldInvalid('pacienteId')" class="invalid-feedback">
+                {{ getFieldError('pacienteId') }}
+              </div>
+              <div *ngIf="isEditMode" class="form-text">
+                El paciente no se puede cambiar en modo edición
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="medicoId" class="form-label">Médico *</label>
+              <select 
+                id="medicoId"
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('medicoId')"
+                formControlName="medicoId"
+                [disabled]="isEditMode">
+                <option value="">Seleccionar médico...</option>
+                <option *ngFor="let medico of medicos" [value]="medico.id">
+                  Dr. {{ medico.nombre }} {{ medico.apellido }} - {{ medico.especialidad }}
+                </option>
+              </select>
+              <div *ngIf="isFieldInvalid('medicoId')" class="invalid-feedback">
+                {{ getFieldError('medicoId') }}
+              </div>
+              <div *ngIf="isEditMode" class="form-text">
+                El médico no se puede cambiar en modo edición
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="consultorioId" class="form-label">Consultorio (Opcional)</label>
+              <select 
+                id="consultorioId"
+                class="form-select"
+                formControlName="consultorioId">
+                <option value="">Sin consultorio asignado</option>
+                <option *ngFor="let consultorio of consultorios" [value]="consultorio.id">
+                  {{ consultorio.nombre }} - {{ consultorio.ubicacion }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <div class="d-flex justify-content-between">
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="onCancel()"
+                  [disabled]="guardando">
+                  Cancelar
+                </button>
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="guardando || citaForm.invalid">
+                  <span *ngIf="guardando" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ guardando ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Crear') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

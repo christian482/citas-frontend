@@ -1,0 +1,128 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-user-md me-2"></i>
+            Lista de Médicos
+          </h5>
+          <a routerLink="/medicos/nuevo" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>
+            Nuevo Médico
+          </a>
+        </div>
+        
+        <div class="card-body">
+          <!-- Buscador -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas fa-search"></i>
+                </span>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Buscar por nombre, apellido, especialidad o email..."
+                  [(ngModel)]="searchTerm"
+                  (input)="filterMedicos()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div *ngIf="loading" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+
+          <!-- No hay resultados -->
+          <div *ngIf="!loading && filteredMedicos.length === 0" class="text-center py-4">
+            <i class="fas fa-user-md fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No se encontraron médicos</h5>
+            <p class="text-muted" *ngIf="searchTerm">
+              No hay médicos que coincidan con "{{ searchTerm }}"
+            </p>
+            <a routerLink="/medicos/nuevo" class="btn btn-primary" *ngIf="!searchTerm">
+              <i class="fas fa-plus me-2"></i>
+              Agregar primer médico
+            </a>
+          </div>
+
+          <!-- Tabla de médicos -->
+          <div *ngIf="!loading && filteredMedicos.length > 0" class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Nombre</th>
+                  <th>Especialidad</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th>Licencia</th>
+                  <th>Consultorio</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let medico of filteredMedicos">
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="avatar avatar-sm rounded-circle bg-primary text-white me-3">
+                        {{ medico.nombre.charAt(0) }}{{ medico.apellido.charAt(0) }}
+                      </div>
+                      <div>
+                        <strong>{{ medico.nombre }} {{ medico.apellido }}</strong>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge bg-info">{{ medico.especialidad }}</span>
+                  </td>
+                  <td>{{ medico.email }}</td>
+                  <td>{{ medico.telefono }}</td>
+                  <td>
+                    <code>{{ medico.numeroLicencia }}</code>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary">ID: {{ medico.consultorioId }}</span>
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                      <a 
+                        [routerLink]="['/medicos', medico.id]" 
+                        class="btn btn-outline-info"
+                        title="Ver detalles">
+                        <i class="fas fa-eye"></i>
+                      </a>
+                      <a 
+                        [routerLink]="['/medicos', medico.id, 'editar']" 
+                        class="btn btn-outline-warning"
+                        title="Editar">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                      <button 
+                        (click)="deleteMedico(medico.id!)" 
+                        class="btn btn-outline-danger"
+                        title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Resumen -->
+          <div *ngIf="!loading && medicos.length > 0" class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <small class="text-muted">
+              Mostrando {{ filteredMedicos.length }} de {{ medicos.length }} médicos
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

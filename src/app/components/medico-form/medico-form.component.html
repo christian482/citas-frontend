@@ -1,0 +1,180 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-user-md me-2"></i>
+            {{ isEditMode ? 'Editar Médico' : 'Nuevo Médico' }}
+          </h5>
+          <a routerLink="/medicos" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-2"></i>
+            Volver
+          </a>
+        </div>
+
+        <div class="card-body">
+          <form [formGroup]="medicoForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <!-- Nombre -->
+              <div class="col-md-6 mb-3">
+                <label for="nombre" class="form-label">
+                  Nombre <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="nombre"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('nombre')"
+                  formControlName="nombre"
+                  placeholder="Ingrese el nombre">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('nombre')">
+                  {{ getFieldError('nombre') }}
+                </div>
+              </div>
+
+              <!-- Apellido -->
+              <div class="col-md-6 mb-3">
+                <label for="apellido" class="form-label">
+                  Apellido <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="apellido"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('apellido')"
+                  formControlName="apellido"
+                  placeholder="Ingrese el apellido">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('apellido')">
+                  {{ getFieldError('apellido') }}
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Especialidad -->
+              <div class="col-md-6 mb-3">
+                <label for="especialidad" class="form-label">
+                  Especialidad <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="especialidad"
+                  class="form-select"
+                  [class.is-invalid]="isFieldInvalid('especialidad')"
+                  formControlName="especialidad">
+                  <option value="">Seleccione una especialidad</option>
+                  <option *ngFor="let esp of especialidades" [value]="esp">
+                    {{ esp }}
+                  </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('especialidad')">
+                  {{ getFieldError('especialidad') }}
+                </div>
+              </div>
+
+              <!-- Número de Licencia -->
+              <div class="col-md-6 mb-3">
+                <label for="numeroLicencia" class="form-label">
+                  Número de Licencia <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="numeroLicencia"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('numeroLicencia')"
+                  formControlName="numeroLicencia"
+                  placeholder="Ej: MED-001">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('numeroLicencia')">
+                  {{ getFieldError('numeroLicencia') }}
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Email -->
+              <div class="col-md-6 mb-3">
+                <label for="email" class="form-label">
+                  Email <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('email')"
+                  formControlName="email"
+                  placeholder="doctor@clinica.com">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('email')">
+                  {{ getFieldError('email') }}
+                </div>
+              </div>
+
+              <!-- Teléfono -->
+              <div class="col-md-6 mb-3">
+                <label for="telefono" class="form-label">
+                  Teléfono <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="telefono"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('telefono')"
+                  formControlName="telefono"
+                  placeholder="+1 234 567 8900">
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('telefono')">
+                  {{ getFieldError('telefono') }}
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Consultorio -->
+              <div class="col-md-6 mb-3">
+                <label for="consultorioId" class="form-label">
+                  Consultorio Asignado <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="consultorioId"
+                  class="form-select"
+                  [class.is-invalid]="isFieldInvalid('consultorioId')"
+                  formControlName="consultorioId">
+                  <option value="">Seleccione un consultorio</option>
+                  <option *ngFor="let consultorio of consultorios" [value]="consultorio.id">
+                    {{ consultorio.nombre }} - {{ consultorio.ubicacion }}
+                  </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('consultorioId')">
+                  {{ getFieldError('consultorioId') }}
+                </div>
+                <div class="form-text">
+                  El consultorio donde el médico realizará las consultas
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading -->
+            <div *ngIf="loading" class="text-center py-3">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Procesando...</span>
+              </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex gap-2 justify-content-end mt-4">
+              <a routerLink="/medicos" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>
+                Cancelar
+              </a>
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="loading || medicoForm.invalid">
+                <i class="fas fa-save me-2"></i>
+                {{ isEditMode ? 'Actualizar' : 'Guardar' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

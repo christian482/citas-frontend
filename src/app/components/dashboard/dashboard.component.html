@@ -1,0 +1,187 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4">
+        <i class="fas fa-chart-bar me-2 text-primary"></i>
+        Dashboard - Sistema de Citas
+      </h2>
+    </div>
+  </div>
+
+  <!-- Estadísticas principales -->
+  <div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-center bg-primary text-white h-100">
+        <div class="card-body">
+          <i class="fas fa-calendar-alt fa-2x mb-3"></i>
+          <h5 class="card-title">Total Citas</h5>
+          <h3 class="card-text">{{ estadisticas.total }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-center bg-warning text-dark h-100">
+        <div class="card-body">
+          <i class="fas fa-clock fa-2x mb-3"></i>
+          <h5 class="card-title">Pendientes</h5>
+          <h3 class="card-text">{{ estadisticas.pendientes }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-center bg-success text-white h-100">
+        <div class="card-body">
+          <i class="fas fa-check-circle fa-2x mb-3"></i>
+          <h5 class="card-title">Confirmadas</h5>
+          <h3 class="card-text">{{ estadisticas.confirmadas }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="card text-center bg-secondary text-white h-100">
+        <div class="card-body">
+          <i class="fas fa-check-double fa-2x mb-3"></i>
+          <h5 class="card-title">Completadas</h5>
+          <h3 class="card-text">{{ estadisticas.completadas }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-rocket me-2"></i>
+            Accesos Rápidos
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 col-lg-3 mb-3">
+              <a routerLink="/citas/nueva" class="btn btn-primary w-100 p-3 text-decoration-none">
+                <i class="fas fa-plus-circle fa-2x mb-2 d-block"></i>
+                <strong>Nueva Cita</strong>
+                <br><small>Programar cita médica</small>
+              </a>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-3">
+              <a routerLink="/pacientes/nuevo" class="btn btn-success w-100 p-3 text-decoration-none">
+                <i class="fas fa-user-plus fa-2x mb-2 d-block"></i>
+                <strong>Nuevo Paciente</strong>
+                <br><small>Registrar paciente</small>
+              </a>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-3">
+              <a routerLink="/medicos/nuevo" class="btn btn-info w-100 p-3 text-decoration-none">
+                <i class="fas fa-user-md fa-2x mb-2 d-block"></i>
+                <strong>Nuevo Médico</strong>
+                <br><small>Registrar médico</small>
+              </a>
+            </div>
+            <div class="col-md-6 col-lg-3 mb-3">
+              <a routerLink="/consultorios/nuevo" class="btn btn-warning w-100 p-3 text-decoration-none">
+                <i class="fas fa-door-open fa-2x mb-2 d-block"></i>
+                <strong>Nuevo Consultorio</strong>
+                <br><small>Crear consultorio</small>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Citas recientes -->
+    <div class="col-lg-8 mb-4">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-calendar-check me-2"></i>
+            Citas Recientes
+          </h5>
+          <a routerLink="/citas" class="btn btn-primary btn-sm">
+            <i class="fas fa-eye me-1"></i>Ver Todas
+          </a>
+        </div>
+        <div class="card-body">
+          <div *ngIf="citasRecientes.length === 0" class="text-center py-4">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <p class="text-muted mb-3">No hay citas registradas</p>
+            <a routerLink="/citas/nueva" class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i>Crear Primera Cita
+            </a>
+          </div>
+          <div *ngIf="citasRecientes.length > 0" class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Título</th>
+                  <th>Fecha y Hora</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let cita of citasRecientes">
+                  <td>
+                    <strong>{{ cita.titulo }}</strong>
+                    <br><small class="text-muted">{{ cita.descripcion }}</small>
+                  </td>
+                  <td>{{ cita.fechaHora | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    <span [class]="getEstadoClass(cita.estado)">
+                      {{ cita.estado }}
+                    </span>
+                  </td>
+                  <td>{{ cita.duracion }} min</td>
+                  <td>
+                    <a [routerLink]="['/citas', cita.id]" class="btn btn-outline-primary btn-sm">
+                      <i class="fas fa-eye me-1"></i>Ver
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enlaces rápidos -->
+    <div class="col-lg-4 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-link me-2"></i>
+            Enlaces Rápidos
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            <a routerLink="/citas" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-calendar-alt me-2 text-primary"></i>Gestión de Citas</span>
+              <i class="fas fa-chevron-right"></i>
+            </a>
+            <a routerLink="/pacientes" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-users me-2 text-success"></i>Gestión de Pacientes</span>
+              <i class="fas fa-chevron-right"></i>
+            </a>
+            <a routerLink="/medicos" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-user-md me-2 text-info"></i>Gestión de Médicos</span>
+              <i class="fas fa-chevron-right"></i>
+            </a>
+            <a routerLink="/consultorios" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-door-open me-2 text-warning"></i>Gestión de Consultorios</span>
+              <i class="fas fa-chevron-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

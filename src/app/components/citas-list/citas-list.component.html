@@ -1,0 +1,137 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Lista de Citas</h2>
+  <a routerLink="/citas/nueva" class="btn btn-primary">
+    Nueva Cita
+  </a>
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <div class="input-group">
+      <span class="input-group-text">🔍</span>
+      <input 
+        type="text" 
+        class="form-control" 
+        placeholder="Buscar por título o descripción..." 
+        [(ngModel)]="filtroBusqueda"
+        (input)="onBusquedaChange()">
+    </div>
+  </div>
+  <div class="col-md-3">
+    <select 
+      class="form-select" 
+      [(ngModel)]="filtroEstado" 
+      (change)="onFiltroEstadoChange()">
+      <option value="TODAS">Todos los estados</option>
+      <option value="PENDIENTE">Pendiente</option>
+      <option value="CONFIRMADA">Confirmada</option>
+      <option value="COMPLETADA">Completada</option>
+      <option value="CANCELADA">Cancelada</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-outline-secondary w-100" (click)="cargarCitas()">
+      Actualizar
+    </button>
+  </div>
+</div>
+
+<div *ngIf="cargando" class="text-center py-4">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Cargando...</span>
+  </div>
+</div>
+
+<div *ngIf="!cargando && citasFiltradas.length === 0" class="text-center py-5">
+  <div class="alert alert-info">
+    <h5>No se encontraron citas</h5>
+    <p>No hay citas que coincidan con los filtros aplicados.</p>
+    <a routerLink="/citas/nueva" class="btn btn-primary">Crear Primera Cita</a>
+  </div>
+</div>
+
+<div *ngIf="!cargando && citasFiltradas.length > 0" class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Fecha y Hora</th>
+            <th>Duración</th>
+            <th>Estado</th>
+            <th>Paciente ID</th>
+            <th>Médico ID</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cita of citasFiltradas">
+            <td>{{ cita.id }}</td>
+            <td>
+              <strong>{{ cita.titulo }}</strong>
+              <br>
+              <small class="text-muted">{{ cita.descripcion | slice:0:50 }}{{ cita.descripcion.length > 50 ? '...' : '' }}</small>
+            </td>
+            <td>{{ cita.fechaHora | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ cita.duracion }} min</td>
+            <td>
+              <span [class]="getEstadoClass(cita.estado)">
+                {{ cita.estado }}
+              </span>
+            </td>
+            <td>{{ cita.pacienteId }}</td>
+            <td>{{ cita.medicoId }}</td>
+            <td>
+              <div class="btn-group btn-group-sm" role="group">
+                <a [routerLink]="['/citas', cita.id]" class="btn btn-outline-info" title="Ver detalles">
+                  👁️
+                </a>
+                <a [routerLink]="['/citas/editar', cita.id]" class="btn btn-outline-primary" title="Editar">
+                  ✏️
+                </a>
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    Estado
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li *ngIf="cita.estado !== 'PENDIENTE'">
+                      <button class="dropdown-item" (click)="cambiarEstado(cita, 'PENDIENTE')">
+                        Marcar como Pendiente
+                      </button>
+                    </li>
+                    <li *ngIf="cita.estado !== 'CONFIRMADA'">
+                      <button class="dropdown-item" (click)="cambiarEstado(cita, 'CONFIRMADA')">
+                        Confirmar
+                      </button>
+                    </li>
+                    <li *ngIf="cita.estado !== 'COMPLETADA'">
+                      <button class="dropdown-item" (click)="cambiarEstado(cita, 'COMPLETADA')">
+                        Marcar como Completada
+                      </button>
+                    </li>
+                    <li *ngIf="cita.estado !== 'CANCELADA'">
+                      <button class="dropdown-item text-danger" (click)="cambiarEstado(cita, 'CANCELADA')">
+                        Cancelar
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+                <button class="btn btn-outline-danger" (click)="eliminarCita(cita.id!)" title="Eliminar">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!cargando && citasFiltradas.length > 0" class="mt-3">
+  <small class="text-muted">
+    Mostrando {{ citasFiltradas.length }} de {{ citas.length }} citas
+  </small>
+</div>

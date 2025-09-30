@@ -1,1 +1,54 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Estilos globales para el sistema de citas */
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: #f8f9fa;
+}
+
+.navbar-brand {
+  font-weight: bold;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+  border-color: #004085;
+}
+
+.card {
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.table {
+  background-color: white;
+}
+
+.badge {
+  font-size: 0.75em;
+}
+
+.estado-pendiente {
+  background-color: #ffc107;
+  color: #000;
+}
+
+.estado-confirmada {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.estado-cancelada {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.estado-completada {
+  background-color: #6c757d;
+  color: #fff;
+}

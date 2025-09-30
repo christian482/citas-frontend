@@ -1,0 +1,205 @@
+<div *ngIf="cargando" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Cargando...</span>
+  </div>
+</div>
+
+<div *ngIf="!cargando && cita">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Detalles de la Cita</h2>
+    <div class="btn-group">
+      <a [routerLink]="['/citas/editar', cita.id]" class="btn btn-outline-primary">
+        Editar
+      </a>
+      <button class="btn btn-outline-danger" (click)="eliminarCita()">
+        Eliminar
+      </button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">{{ cita.titulo }}</h5>
+          <span [class]="getEstadoClass(cita.estado)">
+            {{ getEstadoIcon(cita.estado) }} {{ cita.estado }}
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6>Información General</h6>
+              <table class="table table-sm">
+                <tr>
+                  <td><strong>ID:</strong></td>
+                  <td>{{ cita.id }}</td>
+                </tr>
+                <tr>
+                  <td><strong>Fecha y Hora:</strong></td>
+                  <td>{{ cita.fechaHora | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+                <tr>
+                  <td><strong>Duración:</strong></td>
+                  <td>{{ cita.duracion }} minutos</td>
+                </tr>
+                <tr>
+                  <td><strong>Estado:</strong></td>
+                  <td>
+                    <span [class]="getEstadoClass(cita.estado)">
+                      {{ cita.estado }}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <h6>Fechas del Sistema</h6>
+              <table class="table table-sm">
+                <tr *ngIf="cita.fechaCreacion">
+                  <td><strong>Creación:</strong></td>
+                  <td>{{ cita.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+                <tr *ngIf="cita.fechaActualizacion">
+                  <td><strong>Última actualización:</strong></td>
+                  <td>{{ cita.fechaActualizacion | date:'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-12">
+              <h6>Descripción</h6>
+              <div class="alert alert-light">
+                {{ cita.descripcion }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <!-- Información del Paciente -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h6 class="mb-0">👤 Paciente</h6>
+        </div>
+        <div class="card-body">
+          <div *ngIf="paciente; else loadingPaciente">
+            <p class="mb-1"><strong>{{ paciente.nombre }} {{ paciente.apellido }}</strong></p>
+            <p class="mb-1 text-muted">{{ paciente.email }}</p>
+            <p class="mb-1 text-muted">{{ paciente.telefono }}</p>
+            <p class="mb-1 text-muted">
+              {{ paciente.fechaNacimiento | date:'dd/MM/yyyy' }} 
+              ({{ paciente.genero }})
+            </p>
+            <p class="mb-0 text-muted" *ngIf="paciente.direccion">
+              {{ paciente.direccion }}
+            </p>
+          </div>
+          <ng-template #loadingPaciente>
+            <div class="text-center">
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Información del Médico -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h6 class="mb-0">👨‍⚕️ Médico</h6>
+        </div>
+        <div class="card-body">
+          <div *ngIf="medico; else loadingMedico">
+            <p class="mb-1"><strong>Dr. {{ medico.nombre }} {{ medico.apellido }}</strong></p>
+            <p class="mb-1 text-muted">{{ medico.especialidad }}</p>
+            <p class="mb-1 text-muted">{{ medico.email }}</p>
+            <p class="mb-1 text-muted">{{ medico.telefono }}</p>
+            <p class="mb-0 text-muted" *ngIf="medico.numeroLicencia">
+              Licencia: {{ medico.numeroLicencia }}
+            </p>
+          </div>
+          <ng-template #loadingMedico>
+            <div class="text-center">
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Información del Consultorio -->
+      <div class="card" *ngIf="cita.consultorioId">
+        <div class="card-header">
+          <h6 class="mb-0">🏥 Consultorio</h6>
+        </div>
+        <div class="card-body">
+          <div *ngIf="consultorio; else loadingConsultorio">
+            <p class="mb-1"><strong>{{ consultorio.nombre }}</strong></p>
+            <p class="mb-1 text-muted">📍 {{ consultorio.ubicacion }}</p>
+            <p class="mb-1 text-muted" *ngIf="consultorio.capacidad">
+              Capacidad: {{ consultorio.capacidad }} personas
+            </p>
+            <p class="mb-0 text-muted" *ngIf="consultorio.equipamiento">
+              {{ consultorio.equipamiento }}
+            </p>
+          </div>
+          <ng-template #loadingConsultorio>
+            <div class="text-center">
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acciones de Estado -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0">Cambiar Estado</h6>
+        </div>
+        <div class="card-body">
+          <div class="btn-group" role="group">
+            <button 
+              *ngIf="cita.estado !== 'PENDIENTE'"
+              class="btn btn-outline-warning"
+              (click)="cambiarEstado('PENDIENTE')">
+              ⏳ Marcar como Pendiente
+            </button>
+            <button 
+              *ngIf="cita.estado !== 'CONFIRMADA'"
+              class="btn btn-outline-success"
+              (click)="cambiarEstado('CONFIRMADA')">
+              ✅ Confirmar
+            </button>
+            <button 
+              *ngIf="cita.estado !== 'COMPLETADA'"
+              class="btn btn-outline-secondary"
+              (click)="cambiarEstado('COMPLETADA')">
+              ✔️ Marcar como Completada
+            </button>
+            <button 
+              *ngIf="cita.estado !== 'CANCELADA'"
+              class="btn btn-outline-danger"
+              (click)="cambiarEstado('CANCELADA')">
+              ❌ Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegación -->
+  <div class="row mt-4">
+    <div class="col-12 text-center">
+      <a routerLink="/citas" class="btn btn-secondary me-2">← Volver a la Lista</a>
+      <a routerLink="/dashboard" class="btn btn-outline-secondary">📊 Dashboard</a>
+    </div>
+  </div>
+</div>
