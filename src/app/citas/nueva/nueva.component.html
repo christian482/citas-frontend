@@ -1,0 +1,141 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card">
+        <div class="card-header">
+          <h4>📅 Nueva Cita</h4>
+          <button class="btn btn-sm btn-outline-primary" (click)="recargarDatos()">
+            🔄 Recargar Datos
+          </button>
+        </div>
+        <div class="card-body">
+          <form (ngSubmit)="onGuardarCita()">
+            
+            <!-- 📅 Fecha y Hora -->
+            <div class="mb-3">
+              <label for="fecha" class="form-label">Fecha y Hora *</label>
+              <input 
+                type="datetime-local" 
+                class="form-control" 
+                id="fecha"
+                [(ngModel)]="nuevaCita.date" 
+                name="fecha"
+                required>
+            </div>
+
+            <!-- 👥 Paciente -->
+            <div class="mb-3">
+              <label for="paciente" class="form-label">Paciente *</label>
+              <select 
+                class="form-select" 
+                id="paciente"
+                [(ngModel)]="nuevaCita.clientId" 
+                name="paciente"
+                required>
+                <option value="">
+                  {{ loadingPacientes ? '⏳ Cargando pacientes...' : 'Seleccionar paciente' }}
+                </option>
+                <option 
+                  *ngFor="let paciente of pacientes" 
+                  [value]="paciente.id">
+                  {{ paciente.nombre }} {{ paciente.apellido }}
+                </option>
+              </select>
+              <div *ngIf="loadingPacientes" class="text-muted small mt-1">
+                🔄 Cargando pacientes desde el backend...
+              </div>
+              <div *ngIf="!loadingPacientes && pacientes.length === 0" class="text-danger small mt-1">
+                ❌ No se pudieron cargar los pacientes
+              </div>
+            </div>
+
+            <!-- 👨‍⚕️ Médico -->
+            <div class="mb-3">
+              <label for="medico" class="form-label">Médico *</label>
+              <select 
+                class="form-select" 
+                id="medico"
+                [(ngModel)]="nuevaCita.doctorId" 
+                name="medico"
+                required>
+                <option value="">
+                  {{ loadingMedicos ? '⏳ Cargando médicos...' : 'Seleccionar médico' }}
+                </option>
+                <option 
+                  *ngFor="let medico of medicos" 
+                  [value]="medico.id">
+                  {{ medico.nombre }} {{ medico.apellido }} - {{ medico.especialidad }}
+                </option>
+              </select>
+              <div *ngIf="loadingMedicos" class="text-muted small mt-1">
+                🔄 Cargando médicos desde el backend...
+              </div>
+              <div *ngIf="!loadingMedicos && medicos.length === 0" class="text-danger small mt-1">
+                ❌ No se pudieron cargar los médicos
+              </div>
+            </div>
+
+            <!-- 🏥 Consultorio/Servicio -->
+            <div class="mb-3">
+              <label for="consultorio" class="form-label">Consultorio/Servicio *</label>
+              <select 
+                class="form-select" 
+                id="consultorio"
+                [(ngModel)]="nuevaCita.serviceId" 
+                name="consultorio"
+                required>
+                <option value="">
+                  {{ loadingConsultorios ? '⏳ Cargando consultorios...' : 'Seleccionar consultorio' }}
+                </option>
+                <option 
+                  *ngFor="let consultorio of consultorios" 
+                  [value]="consultorio.id">
+                  {{ consultorio.nombre }}
+                </option>
+              </select>
+              <div *ngIf="loadingConsultorios" class="text-muted small mt-1">
+                🔄 Cargando consultorios desde el backend...
+              </div>
+              <div *ngIf="!loadingConsultorios && consultorios.length === 0" class="text-danger small mt-1">
+                ❌ No se pudieron cargar los consultorios
+              </div>
+            </div>
+
+            <!-- 🔘 Botones -->
+            <div class="d-flex gap-2">
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="loadingPacientes || loadingMedicos || loadingConsultorios">
+                💾 Guardar Cita
+              </button>
+              <button 
+                type="button" 
+                class="btn btn-secondary"
+                routerLink="/citas">
+                ❌ Cancelar
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- 🐛 Panel de Debug (solo para desarrollo) -->
+      <div class="card mt-3" *ngIf="true">
+        <div class="card-header">
+          <small>🐛 Debug Info</small>
+        </div>
+        <div class="card-body">
+          <small>
+            <strong>Estado:</strong><br>
+            - Pacientes: {{ pacientes.length }} cargados (Loading: {{ loadingPacientes }})<br>
+            - Médicos: {{ medicos.length }} cargados (Loading: {{ loadingMedicos }})<br>
+            - Consultorios: {{ consultorios.length }} cargados (Loading: {{ loadingConsultorios }})<br>
+            <strong>Cita:</strong> {{ nuevaCita | json }}
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

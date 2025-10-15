@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map, tap } from 'rxjs/operators';
 import { Paciente, Medico, Consultorio } from '../models/common.model';
 import { environment } from '../../environments/environment';
 
@@ -11,256 +11,490 @@ import { environment } from '../../environments/environment';
 export class CommonService {
   private baseUrl = environment.apiUrl;
 
-  // Datos de prueba
-  private pacientesPrueba: Paciente[] = [
-    {
-      id: 1,
-      nombre: 'Juan',
-      apellido: 'Pérez',
-      email: 'juan.perez@email.com',
-      telefono: '+1 234 567 8901',
-      fechaNacimiento: '1990-05-15',
-      genero: 'MASCULINO',
-      direccion: 'Calle Principal 123, Ciudad',
-      numeroDocumento: '12345678',
-      tipoDocumento: 'DNI'
-    },
-    {
-      id: 2,
-      nombre: 'María',
-      apellido: 'González',
-      email: 'maria.gonzalez@email.com',
-      telefono: '+1 234 567 8902',
-      fechaNacimiento: '1985-09-22',
-      genero: 'FEMENINO',
-      direccion: 'Avenida Secundaria 456, Ciudad',
-      numeroDocumento: '87654321',
-      tipoDocumento: 'DNI'
-    },
-    {
-      id: 3,
-      nombre: 'Carlos',
-      apellido: 'Rodríguez',
-      email: 'carlos.rodriguez@email.com',
-      telefono: '+1 234 567 8903',
-      fechaNacimiento: '1975-12-10',
-      genero: 'MASCULINO',
-      direccion: 'Boulevard Central 789, Ciudad',
-      numeroDocumento: '11223344',
-      tipoDocumento: 'CEDULA'
-    }
-  ];
-
-  private medicosPrueba: Medico[] = [
-    {
-      id: 1,
-      nombre: 'Dr. Ana',
-      apellido: 'Martínez',
-      especialidad: 'Medicina General',
-      email: 'ana.martinez@clinica.com',
-      telefono: '+1 234 567 9001',
-      numeroLicencia: 'MED-001',
-      consultorioId: 1
-    },
-    {
-      id: 2,
-      nombre: 'Dr. Roberto',
-      apellido: 'López',
-      especialidad: 'Cardiología',
-      email: 'roberto.lopez@clinica.com',
-      telefono: '+1 234 567 9002',
-      numeroLicencia: 'MED-002',
-      consultorioId: 2
-    }
-  ];
-
-  private consultoriosPrueba: Consultorio[] = [
-    {
-      id: 1,
-      nombre: 'Consultorio A',
-      ubicacion: 'Planta Baja - Sala 101',
-      capacidad: 4,
-      equipamiento: 'Básico - Camilla, escritorio, sillas'
-    },
-    {
-      id: 2,
-      nombre: 'Consultorio B',
-      ubicacion: 'Primer Piso - Sala 201',
-      capacidad: 6,
-      equipamiento: 'Avanzado - Camilla eléctrica, monitor cardiaco'
-    }
-  ];
-
-  constructor(private http: HttpClient) { }
-
-  // Pacientes
-  getAllPacientes(): Observable<Paciente[]> {
-    return this.http.get<Paciente[]>(`${this.baseUrl}/pacientes`).pipe(
-      catchError(() => {
-        console.log('Backend no disponible, usando datos de prueba para pacientes');
-        return of(this.pacientesPrueba);
-      })
-    );
+  constructor(private http: HttpClient) {
+    console.log('🔧 CommonService iniciado - Modo: SOLO BACKEND');
+    console.log('📡 URL del backend:', this.baseUrl);
   }
 
-  getPacienteById(id: number): Observable<Paciente> {
-    return this.http.get<Paciente>(`${this.baseUrl}/pacientes/${id}`).pipe(
-      catchError(() => {
-        const paciente = this.pacientesPrueba.find(p => p.id === id);
-        return of(paciente || this.pacientesPrueba[0]);
-      })
-    );
-  }
-
-  createPaciente(paciente: Paciente): Observable<Paciente> {
-    return this.http.post<Paciente>(`${this.baseUrl}/pacientes`, paciente).pipe(
-      catchError(() => {
-        const nuevoPaciente = {
-          ...paciente,
-          id: Math.max(...this.pacientesPrueba.map(p => p.id!)) + 1
-        };
-        this.pacientesPrueba.push(nuevoPaciente);
-        return of(nuevoPaciente);
-      })
-    );
-  }
-
-  updatePaciente(id: number, paciente: Paciente): Observable<Paciente> {
-    return this.http.put<Paciente>(`${this.baseUrl}/pacientes/${id}`, paciente).pipe(
-      catchError(() => {
-        const index = this.pacientesPrueba.findIndex(p => p.id === id);
-        if (index !== -1) {
-          this.pacientesPrueba[index] = { ...paciente, id };
-          return of(this.pacientesPrueba[index]);
-        }
-        return of(paciente);
-      })
-    );
-  }
-
-  deletePaciente(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/pacientes/${id}`).pipe(
-      catchError(() => {
-        const index = this.pacientesPrueba.findIndex(p => p.id === id);
-        if (index !== -1) {
-          this.pacientesPrueba.splice(index, 1);
-        }
-        return of(undefined);
-      })
-    );
-  }
-
-  // Médicos
+  // === MÉDICOS ===
   getAllMedicos(): Observable<Medico[]> {
-    return this.http.get<Medico[]>(`${this.baseUrl}/medicos`).pipe(
-      catchError(() => {
-        console.log('Backend no disponible, usando datos de prueba para médicos');
-        return of(this.medicosPrueba);
+    const url = `${this.baseUrl}/Doctor`;
+    console.log('🚀 [API] Obteniendo médicos desde:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(doctors => console.log('✅ Doctores obtenidos:', doctors)),
+      map(doctors => doctors.map(doctor => this.mapDoctorToMedico(doctor))),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener médicos:', error);
+        return of([]);
       })
     );
   }
 
-  getMedicoById(id: number): Observable<Medico> {
-    return this.http.get<Medico>(`${this.baseUrl}/medicos/${id}`).pipe(
-      catchError(() => {
-        const medico = this.medicosPrueba.find(m => m.id === id);
-        return of(medico || this.medicosPrueba[0]);
+  // === PACIENTES ===
+  getAllPacientes(): Observable<Paciente[]> {
+    const url = `${this.baseUrl}/Client`;
+    console.log('🚀 [API] Obteniendo pacientes desde:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(clients => console.log('✅ Clientes obtenidos:', clients)),
+      map(clients => clients.map(client => this.mapClientToPaciente(client))),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener pacientes:', error);
+        return of([]);
+      })
+    );
+  }
+
+  // === CONSULTORIOS ===
+  getAllConsultorios(): Observable<Consultorio[]> {
+    const url = `${this.baseUrl}/Service`;
+    console.log('🚀 [API] Obteniendo servicios desde:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(services => console.log('✅ Servicios obtenidos:', services)),
+      map(services => services.map(service => this.mapServiceToConsultorio(service))),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener servicios:', error);
+        return of([]);
+      })
+    );
+  }
+
+  // === CREATE METHODS ===
+  createPaciente(paciente: Paciente): Observable<Paciente> {
+    const url = `${this.baseUrl}/Client`;
+    const createData = {
+      name: `${paciente.nombre} ${paciente.apellido}`,
+      phone: paciente.telefono,
+      email: paciente.email,
+      appointments: []
+    };
+
+    console.log('📝 [CREATE] Creando paciente:', createData);
+    
+    return this.http.post<any>(url, createData).pipe(
+      tap(response => console.log('✅ Paciente creado:', response)),
+      map(client => this.mapClientToPaciente(client)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al crear paciente:', error);
+        throw error;
       })
     );
   }
 
   createMedico(medico: Medico): Observable<Medico> {
-    return this.http.post<Medico>(`${this.baseUrl}/medicos`, medico).pipe(
-      catchError(() => {
-        const nuevoMedico = {
-          ...medico,
-          id: Math.max(...this.medicosPrueba.map(m => m.id!)) + 1
-        };
-        this.medicosPrueba.push(nuevoMedico);
-        return of(nuevoMedico);
-      })
-    );
-  }
+    const url = `${this.baseUrl}/Doctor`;
+    const createData = {
+      name: `${medico.nombre} ${medico.apellido}`,
+      specialty: medico.especialidad,
+      appointments: []
+    };
 
-  updateMedico(id: number, medico: Medico): Observable<Medico> {
-    return this.http.put<Medico>(`${this.baseUrl}/medicos/${id}`, medico).pipe(
-      catchError(() => {
-        const index = this.medicosPrueba.findIndex(m => m.id === id);
-        if (index !== -1) {
-          this.medicosPrueba[index] = { ...medico, id };
-          return of(this.medicosPrueba[index]);
-        }
-        return of(medico);
-      })
-    );
-  }
-
-  deleteMedico(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/medicos/${id}`).pipe(
-      catchError(() => {
-        const index = this.medicosPrueba.findIndex(m => m.id === id);
-        if (index !== -1) {
-          this.medicosPrueba.splice(index, 1);
-        }
-        return of(undefined);
-      })
-    );
-  }
-
-  // Consultorios
-  getAllConsultorios(): Observable<Consultorio[]> {
-    return this.http.get<Consultorio[]>(`${this.baseUrl}/consultorios`).pipe(
-      catchError(() => {
-        console.log('Backend no disponible, usando datos de prueba para consultorios');
-        return of(this.consultoriosPrueba);
-      })
-    );
-  }
-
-  getConsultorioById(id: number): Observable<Consultorio> {
-    return this.http.get<Consultorio>(`${this.baseUrl}/consultorios/${id}`).pipe(
-      catchError(() => {
-        const consultorio = this.consultoriosPrueba.find(c => c.id === id);
-        return of(consultorio || this.consultoriosPrueba[0]);
+    console.log('📝 [CREATE] Creando médico:', createData);
+    
+    return this.http.post<any>(url, createData).pipe(
+      tap(response => console.log('✅ Médico creado:', response)),
+      map(doctor => this.mapDoctorToMedico(doctor)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al crear médico:', error);
+        throw error;
       })
     );
   }
 
   createConsultorio(consultorio: Consultorio): Observable<Consultorio> {
-    return this.http.post<Consultorio>(`${this.baseUrl}/consultorios`, consultorio).pipe(
-      catchError(() => {
-        const nuevoConsultorio = {
-          ...consultorio,
-          id: Math.max(...this.consultoriosPrueba.map(c => c.id!)) + 1
-        };
-        this.consultoriosPrueba.push(nuevoConsultorio);
-        return of(nuevoConsultorio);
+    const url = `${this.baseUrl}/Service`;
+    const createData = {
+      name: consultorio.nombre,
+      businessId: 1
+    };
+
+    console.log('📝 [CREATE] Creando consultorio:', createData);
+    
+    return this.http.post<any>(url, createData).pipe(
+      tap(response => console.log('✅ Consultorio creado:', response)),
+      map(service => this.mapServiceToConsultorio(service)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al crear consultorio:', error);
+        throw error;
+      })
+    );
+  }
+
+  // === UPDATE METHODS ===
+  updatePaciente(id: number, paciente: Paciente): Observable<Paciente> {
+    const url = `${this.baseUrl}/Client/${id}`;
+    const updateData = {
+      name: `${paciente.nombre} ${paciente.apellido}`,
+      phone: paciente.telefono,
+      email: paciente.email,
+      appointments: []
+    };
+
+    console.log('🔄 [UPDATE] Actualizando paciente:', updateData);
+    console.log('📡 URL:', url);
+    
+    return this.http.put<any>(url, updateData).pipe(
+      tap(response => console.log('✅ Paciente actualizado:', response)),
+      map(client => this.mapClientToPaciente(client)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al actualizar paciente:', {
+          status: error.status,
+          statusText: error.statusText,
+          url: error.url,
+          error: error.error,
+          message: error.message
+        });
+        
+        if (typeof error.error === 'string') {
+          console.error('📄 Mensaje de error de la API:', error.error);
+        }
+        
+        throw error;
+      })
+    );
+  }
+
+  updateMedico(id: number, medico: Medico): Observable<Medico> {
+    const url = `${this.baseUrl}/Doctor/${id}`;
+    const updateData = {
+      name: `${medico.nombre} ${medico.apellido}`,
+      specialty: medico.especialidad,
+      appointments: []
+    };
+
+    console.log('🔄 [UPDATE] Actualizando médico:', updateData);
+    console.log('📡 URL:', url);
+    
+    return this.http.put<any>(url, updateData).pipe(
+      tap(response => console.log('✅ Médico actualizado:', response)),
+      map(doctor => this.mapDoctorToMedico(doctor)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al actualizar médico:', {
+          status: error.status,
+          statusText: error.statusText,
+          url: error.url,
+          error: error.error,
+          message: error.message
+        });
+        
+        if (typeof error.error === 'string') {
+          console.error('📄 Mensaje de error de la API:', error.error);
+        }
+        
+        throw error;
       })
     );
   }
 
   updateConsultorio(id: number, consultorio: Consultorio): Observable<Consultorio> {
-    return this.http.put<Consultorio>(`${this.baseUrl}/consultorios/${id}`, consultorio).pipe(
-      catchError(() => {
-        const index = this.consultoriosPrueba.findIndex(c => c.id === id);
-        if (index !== -1) {
-          this.consultoriosPrueba[index] = { ...consultorio, id };
-          return of(this.consultoriosPrueba[index]);
+    const url = `${this.baseUrl}/Service/${id}`;
+    const updateData = {
+      name: consultorio.nombre,
+      businessId: 1
+    };
+
+    console.log('🔄 [UPDATE] Actualizando consultorio:', updateData);
+    console.log('📡 URL:', url);
+    
+    return this.http.put<any>(url, updateData).pipe(
+      tap(response => console.log('✅ Consultorio actualizado:', response)),
+      map(service => this.mapServiceToConsultorio(service)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al actualizar consultorio:', {
+          status: error.status,
+          statusText: error.statusText,
+          url: error.url,
+          error: error.error,
+          message: error.message
+        });
+        
+        if (typeof error.error === 'string') {
+          console.error('📄 Mensaje de error de la API:', error.error);
         }
-        return of(consultorio);
+        
+        throw error;
+      })
+    );
+  }
+
+  // === DELETE METHODS ===
+  deletePaciente(id: number): Observable<void> {
+    const url = `${this.baseUrl}/Client/${id}`;
+    console.log('🗑️ [DELETE] Eliminando paciente con ID:', id);
+    console.log('📡 URL:', url);
+    
+    return this.http.delete<void>(url).pipe(
+      tap(() => console.log('✅ Paciente eliminado correctamente')),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al eliminar paciente:', error);
+        throw error;
+      })
+    );
+  }
+
+  deleteMedico(id: number): Observable<void> {
+    const url = `${this.baseUrl}/Doctor/${id}`;
+    console.log('🗑️ [DELETE] Eliminando médico con ID:', id);
+    console.log('📡 URL:', url);
+    
+    return this.http.delete<void>(url).pipe(
+      tap(() => console.log('✅ Médico eliminado correctamente')),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al eliminar médico:', error);
+        throw error;
       })
     );
   }
 
   deleteConsultorio(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/consultorios/${id}`).pipe(
-      catchError(() => {
-        const index = this.consultoriosPrueba.findIndex(c => c.id === id);
-        if (index !== -1) {
-          this.consultoriosPrueba.splice(index, 1);
-        }
-        return of(undefined);
+    const url = `${this.baseUrl}/Service/${id}`;
+    console.log('🗑️ [DELETE] Eliminando consultorio con ID:', id);
+    console.log('📡 URL:', url);
+    
+    return this.http.delete<void>(url).pipe(
+      tap(() => console.log('✅ Consultorio eliminado correctamente')),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al eliminar consultorio:', error);
+        throw error;
       })
     );
+  }
+
+  // === GET BY ID METHODS ===
+  getPacienteById(id: number): Observable<Paciente> {
+    const url = `${this.baseUrl}/Client/${id}`;
+    console.log('🔍 [GET BY ID] Obteniendo paciente:', url);
+    
+    return this.http.get<any>(url).pipe(
+      tap(client => console.log('✅ Paciente obtenido:', client)),
+      map(client => this.mapClientToPaciente(client)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener paciente:', error);
+        throw error;
+      })
+    );
+  }
+
+  getMedicoById(id: number): Observable<Medico> {
+    const url = `${this.baseUrl}/Doctor/${id}`;
+    console.log('🔍 [GET BY ID] Obteniendo médico:', url);
+    
+    return this.http.get<any>(url).pipe(
+      tap(doctor => console.log('✅ Médico obtenido:', doctor)),
+      map(doctor => this.mapDoctorToMedico(doctor)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener médico:', error);
+        throw error;
+      })
+    );
+  }
+
+  getConsultorioById(id: number): Observable<Consultorio> {
+    const url = `${this.baseUrl}/Service/${id}`;
+    console.log('🔍 [GET BY ID] Obteniendo consultorio:', url);
+    
+    return this.http.get<any>(url).pipe(
+      tap(service => console.log('✅ Consultorio obtenido:', service)),
+      map(service => this.mapServiceToConsultorio(service)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener consultorio:', error);
+        throw error;
+      })
+    );
+  }
+
+  // === CITAS (APPOINTMENTS) ===
+  getAllCitas(): Observable<any[]> {
+    const url = `${this.baseUrl}/Appointment`;
+    console.log('🚀 [API] Obteniendo citas desde:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(appointments => console.log('✅ Citas obtenidas:', appointments)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener citas:', error);
+        return of([]);
+      })
+    );
+  }
+
+  getCitaById(id: number): Observable<any> {
+    const url = `${this.baseUrl}/Appointment/${id}`;
+    console.log('🔍 [GET BY ID] Obteniendo cita:', url);
+    
+    return this.http.get<any>(url).pipe(
+      tap(appointment => console.log('✅ Cita obtenida:', appointment)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener cita:', error);
+        throw error;
+      })
+    );
+  }
+
+  createCita(cita: any): Observable<any> {
+    const url = `${this.baseUrl}/Appointment`;
+    
+    console.log('📝 [CREATE] Creando cita:', cita);
+    
+    return this.http.post<any>(url, cita).pipe(
+      tap(response => console.log('✅ Cita creada:', response)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al crear cita:', error);
+        throw error;
+      })
+    );
+  }
+
+  updateCita(id: number, cita: any): Observable<any> {
+    const url = `${this.baseUrl}/Appointment/${id}`;
+    
+    console.log('🔄 [UPDATE] Actualizando cita:', cita);
+    console.log('📡 URL:', url);
+    
+    return this.http.put<any>(url, cita).pipe(
+      tap(response => console.log('✅ Cita actualizada:', response)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al actualizar cita:', {
+          status: error.status,
+          statusText: error.statusText,
+          url: error.url,
+          error: error.error,
+          message: error.message
+        });
+        
+        if (typeof error.error === 'string') {
+          console.error('📄 Mensaje de error de la API:', error.error);
+        }
+        
+        throw error;
+      })
+    );
+  }
+
+  deleteCita(id: number): Observable<void> {
+    const url = `${this.baseUrl}/Appointment/${id}`;
+    console.log('🗑️ [DELETE] Eliminando cita con ID:', id);
+    console.log('📡 URL:', url);
+    
+    return this.http.delete<void>(url).pipe(
+      tap(() => console.log('✅ Cita eliminada correctamente')),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al eliminar cita:', error);
+        throw error;
+      })
+    );
+  }
+
+  // === MÉTODOS ESPECÍFICOS DE CITAS ===
+
+  // Obtener citas por cliente
+  getCitasByClientId(clientId: number): Observable<any[]> {
+    const url = `${this.baseUrl}/Appointment/client/${clientId}`;
+    console.log('🔍 [BY CLIENT] Obteniendo citas del cliente:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(appointments => console.log('✅ Citas del cliente obtenidas:', appointments)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener citas del cliente:', error);
+        return of([]);
+      })
+    );
+  }
+
+  // Obtener citas por médico
+  getCitasByDoctorId(doctorId: number): Observable<any[]> {
+    const url = `${this.baseUrl}/Appointment/doctor/${doctorId}`;
+    console.log('🔍 [BY DOCTOR] Obteniendo citas del médico:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(appointments => console.log('✅ Citas del médico obtenidas:', appointments)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener citas del médico:', error);
+        return of([]);
+      })
+    );
+  }
+
+  // Obtener citas por negocio
+  getCitasByBusinessId(businessId: number): Observable<any[]> {
+    const url = `${this.baseUrl}/Appointment/business/${businessId}`;
+    console.log('🔍 [BY BUSINESS] Obteniendo citas del negocio:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(appointments => console.log('✅ Citas del negocio obtenidas:', appointments)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener citas del negocio:', error);
+        return of([]);
+      })
+    );
+  }
+
+  // Obtener citas por fecha
+  getCitasByDate(date: string): Observable<any[]> {
+    const url = `${this.baseUrl}/Appointment/date/${date}`;
+    console.log('🔍 [BY DATE] Obteniendo citas de la fecha:', url);
+    
+    return this.http.get<any[]>(url).pipe(
+      tap(appointments => console.log('✅ Citas de la fecha obtenidas:', appointments)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al obtener citas de la fecha:', error);
+        return of([]);
+      })
+    );
+  }
+
+  // Reactivar cita
+  reactivarCita(id: number): Observable<any> {
+    const url = `${this.baseUrl}/Appointment/${id}/reactivate`;
+    console.log('🔄 [REACTIVATE] Reactivando cita:', url);
+    
+    return this.http.post<any>(url, {}).pipe(
+      tap(response => console.log('✅ Cita reactivada:', response)),
+      catchError((error: HttpErrorResponse) => {
+        console.error('❌ Error al reactivar cita:', error);
+        throw error;
+      })
+    );
+  }
+
+  // === MAPPERS ===
+  private mapDoctorToMedico(doctor: any): Medico {
+    const [nombre, ...apellidoParts] = doctor.name?.split(' ') || ['Dr.', ''];
+    return {
+      id: doctor.id,
+      nombre: nombre || 'Dr.',
+      apellido: apellidoParts.join(' ') || '',
+      especialidad: doctor.specialty || '',
+      email: `${doctor.name?.toLowerCase().replace(/\s+/g, '.')}@hospital.com`,
+      telefono: '+1 234 567 9000',
+      numeroLicencia: `MED-${doctor.id?.toString().padStart(3, '0')}`
+    };
+  }
+
+  private mapClientToPaciente(client: any): Paciente {
+    const [nombre, ...apellidoParts] = client.name?.split(' ') || ['', ''];
+    return {
+      id: client.id,
+      nombre: nombre || '',
+      apellido: apellidoParts.join(' ') || '',
+      email: client.email || '',
+      telefono: client.phone || '',
+      fechaNacimiento: '1990-01-01',
+      genero: 'OTRO',
+      direccion: '',
+      numeroDocumento: '',
+      tipoDocumento: 'DNI'
+    };
+  }
+
+  private mapServiceToConsultorio(service: any): Consultorio {
+    return {
+      id: service.id,
+      nombre: service.name || '',
+      ubicacion: `Consultorio ${service.id}`,
+      capacidad: 5,
+      equipamiento: 'Equipamiento básico'
+    };
   }
 }
